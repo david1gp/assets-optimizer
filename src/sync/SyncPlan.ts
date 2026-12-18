@@ -5,6 +5,11 @@ export interface SyncLocalFile {
   size: number
   mtimeMs: number
   ctimeMs?: number
+  // Nanosecond timestamps (decimal strings) used as exact cache keys.
+  mtimeNs?: string
+  ctimeNs?: string
+  // When the cached hash was last verified against the file; used to detect racy entries.
+  scannedAtMs?: number
   ino?: number
   dev?: number
 }

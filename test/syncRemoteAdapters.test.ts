@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test"
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { syncCatalogEmpty } from "../src/sync/syncCatalogEmpty.js"
 import { syncLocalCatalogRead } from "../src/sync/syncLocalCatalogRead.js"
@@ -21,7 +22,7 @@ afterEach(async () => {
 })
 
 test("catalog, changelog, transfer, compare, trash and purge work with local rclone remotes", async () => {
-  const root = await mkdtemp("/tmp/opencode/sync-test-")
+  const root = await mkdtemp(join(tmpdir(), "sync-test-"))
   roots.push(root)
   const local = join(root, "local")
   const remote = join(root, "remote")
@@ -68,7 +69,7 @@ test("catalog, changelog, transfer, compare, trash and purge work with local rcl
 })
 
 test("an empty remote catalog file reads as missing, like B2 cat of a nonexistent object", async () => {
-  const root = await mkdtemp("/tmp/opencode/sync-test-")
+  const root = await mkdtemp(join(tmpdir(), "sync-test-"))
   roots.push(root)
   const remote = join(root, "remote")
   // B2/S3 `rclone cat` of a missing object exits 0 with zero bytes instead of
@@ -79,7 +80,7 @@ test("an empty remote catalog file reads as missing, like B2 cat of a nonexisten
 })
 
 test("repeated same-day uploads and deletes preserve every previous original in separate trash slots", async () => {
-  const root = await mkdtemp("/tmp/opencode/sync-trash-")
+  const root = await mkdtemp(join(tmpdir(), "sync-trash-"))
   roots.push(root)
   const local = join(root, "local")
   const remote = join(root, "remote")

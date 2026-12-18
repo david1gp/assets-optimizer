@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import path from "node:path"
 import sharp from "sharp"
 import { optimizeImages } from "../src/image/optimizeImages.js"
@@ -12,7 +13,7 @@ async function solidPng(background: string): Promise<Buffer> {
 }
 
 test("syncs originals and pulls existing outputs before optimizing on a fresh machine", async () => {
-  const root = await mkdtemp("/tmp/opencode/process-assets-")
+  const root = await mkdtemp(path.join(tmpdir(), "process-assets-"))
   try {
     const remote = path.join(root, "remote")
     const dest = path.join(root, "dest")
@@ -75,7 +76,7 @@ test("syncs originals and pulls existing outputs before optimizing on a fresh ma
 }, 30000)
 
 test("processAssets proceeds to optimization when only sync conflicts are pending", async () => {
-  const root = await mkdtemp("/tmp/opencode/process-assets-conflict-")
+  const root = await mkdtemp(path.join(tmpdir(), "process-assets-conflict-"))
   try {
     const remote = path.join(root, "remote")
     const dest = path.join(root, "dest")

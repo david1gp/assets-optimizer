@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test"
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import type { SyncOriginalsOptions } from "../src/sync/SyncOriginalsOptions.js"
 import { syncLocalCatalogRead } from "../src/sync/syncLocalCatalogRead.js"
@@ -16,7 +17,7 @@ afterEach(async () => {
 })
 
 async function fixture() {
-  const root = await mkdtemp("/tmp/opencode/sync-originals-")
+  const root = await mkdtemp(join(tmpdir(), "sync-originals-"))
   roots.push(root)
   const remote = join(root, "remote")
   const a = join(root, "A")

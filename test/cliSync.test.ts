@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 const cli = resolve(import.meta.dir, "../src/cli/assetsOptimizerCli.ts")
@@ -30,7 +31,7 @@ test.each([
 ])(
   "status fails closed for ambiguous, unsafe or partially failed listings %#",
   async ({ paths, exitCode, message }) => {
-    const root = await mkdtemp("/tmp/opencode/cli-sync-list-")
+    const root = await mkdtemp(join(tmpdir(), "cli-sync-list-"))
     try {
       const bin = join(root, "bin")
       await mkdir(bin)
@@ -71,7 +72,7 @@ test.each([
 )
 
 test("status plans and sync uploads originals to a local remote", async () => {
-  const root = await mkdtemp("/tmp/opencode/cli-sync-")
+  const root = await mkdtemp(join(tmpdir(), "cli-sync-"))
   try {
     await mkdir(join(root, "local"))
     await mkdir(join(root, "remote"))
@@ -96,7 +97,7 @@ test("status plans and sync uploads originals to a local remote", async () => {
 })
 
 test("sync exits non-zero with pending conflicts but still syncs other paths", async () => {
-  const root = await mkdtemp("/tmp/opencode/cli-sync-conflict-")
+  const root = await mkdtemp(join(tmpdir(), "cli-sync-conflict-"))
   try {
     await mkdir(join(root, "a"))
     await mkdir(join(root, "b"))

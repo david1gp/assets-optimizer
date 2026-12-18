@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test"
 import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { syncConflictPath } from "../src/sync/syncConflictPath.js"
 import { syncLocalConflictList } from "../src/sync/syncLocalConflictList.js"
 import { syncLocalScan } from "../src/sync/syncLocalScan.js"
 
 test("local scan caches hashes and excludes metadata, conflicts, dotfiles and ignored dirs", async () => {
-  const root = await mkdtemp("/tmp/opencode/sync-scan-")
+  const root = await mkdtemp(join(tmpdir(), "sync-scan-"))
   try {
     await mkdir(join(root, "dir"))
     await mkdir(join(root, "ignore"))
@@ -30,7 +31,7 @@ test("local scan caches hashes and excludes metadata, conflicts, dotfiles and ig
 })
 
 test("same-size edits within one timestamp second invalidate the cache even when mtime is restored", async () => {
-  const root = await mkdtemp("/tmp/opencode/sync-scan-")
+  const root = await mkdtemp(join(tmpdir(), "sync-scan-"))
   try {
     const path = join(root, "original.txt")
     const second = 1793870000

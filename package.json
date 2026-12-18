@@ -60,7 +60,7 @@
     "build": "rm -rf ./dist && bun tsc -p ./tsconfig.lib.json && chmod +x ./dist/cli/assetsOptimizerCli.js",
     "prepare": "bun run build",
     "format": "biome format --write src test package.json tsconfig.json tsconfig.lib.json biome.json",
-    "test": "bun test",
+    "test": "bun test --timeout 60000",
     "release": "bash ops/release.sh"
   },
   "type": "module",

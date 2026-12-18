@@ -22,6 +22,8 @@ test("local scan caches hashes and excludes metadata, conflicts, dotfiles and ig
     const cachePath = join(root, ".assets-sync/hash-cache.json")
     const cache = JSON.parse(await readFile(cachePath, "utf8"))
     cache["dir/a.jpg"].sha256 = "a".repeat(64)
+    // Entries not older than the racy window are rehashed; mark this one as verified well after the file's timestamps.
+    cache["dir/a.jpg"].scannedAtMs = Date.now() + 60_000
     await writeFile(cachePath, JSON.stringify(cache))
     const second = await syncLocalScan(root)
     expect(second["dir/a.jpg"]?.sha256).toBe("a".repeat(64))

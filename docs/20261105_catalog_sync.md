@@ -47,14 +47,26 @@ Optimized outputs (R2) must never be wiped because of incomplete local state.
 ## Data model (`src/sync/SyncCatalog.ts`, valibot schema)
 
 ```ts
-interface SyncCatalogFile { sha256: string; size: number; remoteModTime: string; rev: number; updatedAt: string; updatedBy: string }
-interface SyncCatalogTombstone { sha256: string; rev: number; deletedAt: string; deletedBy: string }
-interface SyncCatalog {
-  schemaVersion: 1
-  version: number            // global edit counter, 0 = empty/new
+interface SyncCatalogFile {
+  sha256: string
+  size: number
+  remoteModTime: string
+  rev: number
   updatedAt: string
   updatedBy: string
-  files: Record<string, SyncCatalogFile>          // key = posix relative path
+}
+interface SyncCatalogTombstone {
+  sha256: string
+  rev: number
+  deletedAt: string
+  deletedBy: string
+}
+interface SyncCatalog {
+  schemaVersion: 1
+  version: number // global edit counter, 0 = empty/new
+  updatedAt: string
+  updatedBy: string
+  files: Record<string, SyncCatalogFile> // key = posix relative path
   tombstones: Record<string, SyncCatalogTombstone>
 }
 ```
@@ -95,24 +107,24 @@ interface SyncCatalog {
 1. [x] Worktree + baseline (worktree `/tmp/opencode/assets-optimizer-sync-THtO`, branch `feat/catalog-sync`).
 2. [x] Fix the pre-existing failing test `test/allowRootImageFiles.test.ts:99` (expects `hero:`, output has `"hero":`) — fix the test assertion or generator, whichever matches current intended output format.
 3. [x] `src/sync/` pure core: `SyncCatalog.ts` (types + valibot schema + `syncCatalogParse`), `syncCatalogEmpty`,
-   `SyncPlan` types, `syncPlanCreate` (step 4 incl. external changes as input), `syncCatalogApply` (produce next
-   catalog + changelog lines from executed plan). Unit tests in `test/syncPlanCreate.test.ts`, `test/syncCatalogApply.test.ts`.
+       `SyncPlan` types, `syncPlanCreate` (step 4 incl. external changes as input), `syncCatalogApply` (produce next
+       catalog + changelog lines from executed plan). Unit tests in `test/syncPlanCreate.test.ts`, `test/syncCatalogApply.test.ts`.
 4. [x] `src/sync/` IO adapters (done: `src/sync/syncRemote*.ts`, `syncLocal*.ts`, `syncConflictPath.ts`,
-   `syncPathsWithFile.ts`, `src/rclone/runRcloneCapture.ts`; rclone rejects `--exclude` with `--files-from-raw`, so
-   upload validates path lists instead; remote delete = one `rclone move --files-from-raw` into dated trash): `runRcloneCapture` (stdout capture, stdin input) in `src/rclone/`; remote catalog
-   read/write; changelog append; remote listing; copy/upload with files-from + backup-dir; remote delete to trash;
-   `rclone check` compare; trash purge (>30d); local scan with hash cache (ignore `.assets-sync`, conflict files,
-   existing ignored dirs). Tests use local directories as the "remote" (rclone supports local paths).
+       `syncPathsWithFile.ts`, `src/rclone/runRcloneCapture.ts`; rclone rejects `--exclude` with `--files-from-raw`, so
+       upload validates path lists instead; remote delete = one `rclone move --files-from-raw` into dated trash): `runRcloneCapture` (stdout capture, stdin input) in `src/rclone/`; remote catalog
+       read/write; changelog append; remote listing; copy/upload with files-from + backup-dir; remote delete to trash;
+       `rclone check` compare; trash purge (>30d); local scan with hash cache (ignore `.assets-sync`, conflict files,
+       existing ignored dirs). Tests use local directories as the "remote" (rclone supports local paths).
 5. [x] `syncOriginals` orchestration (`src/sync/syncOriginals.ts`, `SyncOriginalsOptions.ts`, `SyncOriginalsResult.ts`;
-   returns `{ plan, summary, catalogVersion }`; dryRun writes nothing) (steps 1–9) + integration test with two "machines" (two local dirs) and one
-   local "remote" dir: fresh machine pull, add/update/delete propagation, tombstone deletes stale local file,
-   conflict creates `.remote-conflict` and stops, resolution next run, external remote add/edit/delete,
-   version counter increments once per changing run, migration from existing remote without catalog.
+       returns `{ plan, summary, catalogVersion }`; dryRun writes nothing) (steps 1–9) + integration test with two "machines" (two local dirs) and one
+       local "remote" dir: fresh machine pull, add/update/delete propagation, tombstone deletes stale local file,
+       conflict creates `.remote-conflict` and stops, resolution next run, external remote add/edit/delete,
+       version counter increments once per changing run, migration from existing remote without catalog.
 6. [x] `processAssets` rewrite (+ video/font stale-output cleanup, since outputs are now pulled from R2): use `syncOriginals` instead of bisync; outputs pull-before-optimize; keep `resync`
-   as deprecated no-op; remove `bisync.ts`, `shouldBisync.ts` + exports; export new sync API from `src/index.ts`;
-   make optimization walkers ignore `.assets-sync` and `*.remote-conflict.*`.
+       as deprecated no-op; remove `bisync.ts`, `shouldBisync.ts` + exports; export new sync API from `src/index.ts`;
+       make optimization walkers ignore `.assets-sync` and `*.remote-conflict.*`.
 7. [x] CLI (human-readable by default, `--json` for envelope): add `status` and `sync` commands to `assets-optimizer` (`--local <dir> --remote <path>`, `sync --dry-run`
-   = status); README: replace bisync docs with catalog sync docs (layout, conflict resolution, trash, migration).
+       = status); README: replace bisync docs with catalog sync docs (layout, conflict resolution, trash, migration).
 8. [ ] Final verification: `bun test`, `bun --check`, `bun run build`; read-only `status` against a real consumer.
 
 ## Verification

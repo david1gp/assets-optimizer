@@ -15,7 +15,6 @@ Quick link
 - code - https://github.com/david1gp/assets-optimizer
 - npm - https://www.npmjs.com/package/@adaptive-ds/assets-optimizer
 
-
 ## Diagrams
 
 ### Overview
@@ -174,14 +173,14 @@ Supported image output formats:
 - `jpg`
 - `png`
 - `webp`
-Examples:
+  Examples:
 
 - `1920x1080_jpg`
 - `1600x900_webp`
 - `1600x900`
 - `1200_webp`
 - `1200`
-Image processing behavior:
+  Image processing behavior:
 
 - resize fit: `inside` / max-bounds scaling
 - `withoutEnlargement: true`
@@ -213,7 +212,7 @@ import { assetsOptimize } from "@adaptive-ds/assets-optimizer"
 await assetsOptimize()
 ```
 
-This generates optimized images, processed videos, hashed webp video previews, `imageList.ts`, and `videoList.ts` in one run. 
+This generates optimized images, processed videos, hashed webp video previews, `imageList.ts`, and `videoList.ts` in one run.
 
 Existing image alt text and existing video preview alt text are preserved when the generated files already exist.
 Image alt text can also be provided with a same-basename `.txt` or `.md` file next to the source image inside a transform folder. If both exist, `.txt` is used and `.md` is the fallback.
@@ -365,6 +364,7 @@ Classification is determined automatically by checking folder names, file names,
 - **Transform folder suffix**: Transform folders can specify an explicit classification suffix: `<width>x<height>_<format>_ai_<classification>` or `<width>x<height>_ai_<classification>` (e.g. `1920x1080_jpg_ai_generated`, `1200_webp_ai_modified`, or `1200_ai_generated`).
 
 Precedence (highest to lowest):
+
 1. Transform folder suffix (`_ai_generated` / `_ai_modified`)
 2. Source filename detection
 3. Parent directory detection (closest parent folder priority)

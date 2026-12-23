@@ -17,7 +17,6 @@
     "public"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
     "@types/bun": "latest",
     "@types/node": "^25.6.0",
     "typescript": "^7.1.2"
@@ -46,11 +45,6 @@
     "web-assets"
   ],
   "license": "MIT",
-  "prettier": {
-    "semi": false,
-    "printWidth": 120,
-    "trailingComma": "all"
-  },
   "private": false,
   "repository": {
     "type": "git",
@@ -59,7 +53,9 @@
   "scripts": {
     "build": "rm -rf ./dist && bun tsc -p ./tsconfig.lib.json && chmod +x ./dist/cli/assetsOptimizerCli.js",
     "prepare": "bun run build",
-    "format": "biome format --write .",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script",
     "test": "bun test --timeout 60000",
     "release": "bash ops/release.sh"
   },

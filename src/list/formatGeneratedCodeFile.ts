@@ -1,7 +1,7 @@
 import type { Logger } from "../shared/logger.js"
 
 export async function formatGeneratedCodeFile(outputPath: string, logger?: Logger): Promise<void> {
-  const command = ["bunx", "biome", "check", "--write", outputPath]
+  const command = ["bun", "fmt", "--no-script", outputPath]
   logger?.cli(command.join(" "))
 
   const process = Bun.spawn(command, {
